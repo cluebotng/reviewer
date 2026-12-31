@@ -343,6 +343,17 @@ class ReviewInterfaceTestCase(LiveServerTestCase):
         # Check we have no classification
         self.assertFalse(Classification.objects.filter(edit=edit_1, classification=0).exists())
 
+        # Reopen and activate No with the keyboard.
+        button.click()
+        overlay = self.driver.find_element(By.ID, "modal-overlay")
+        WebDriverWait(self.driver, 5).until(EC.visibility_of(overlay))
+        cancel = overlay.find_element(By.XPATH, ".//button[text()='No']")
+        self.assertEqual(self.driver.switch_to.active_element, cancel)
+        ActionChains(self.driver).send_keys(Keys.ENTER).perform()
+        WebDriverWait(self.driver, 5).until(EC.invisibility_of_element(overlay))
+        self.assertEqual(self.driver.switch_to.active_element, button)
+        self.assertFalse(Classification.objects.filter(edit=edit_1, classification=0).exists())
+
     def testConflictingClassificationConfirm(self):
         # Weight so we know this will be the first one
         edit_group_1 = EditGroup.objects.create(name="Example Group 1", weight=20)
