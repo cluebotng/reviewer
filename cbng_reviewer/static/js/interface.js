@@ -26,16 +26,17 @@ function showConfirm(message, callback) {
 
     var buttons = document.createElement('div');
 
-    function onKeyDown(e) {
-        if (e.keyCode === 13 || e.key === 'Enter') {
-            e.preventDefault();
-            dismiss(true);
-        }
-    }
+    var overlay = document.getElementById('modal-overlay');
+    var box = document.getElementById('modal-box');
+    var dialog = document.createElement('dialog');
+    dialog.id = box.id;
+    dialog.setAttribute('aria-label', message);
 
     function dismiss(result) {
-        document.removeEventListener('keydown', onKeyDown);
-        document.getElementById('modal-overlay').style.display = 'none';
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.replaceWith(box);
+        overlay.style.display = 'none';
         callback(result);
     }
 
@@ -49,13 +50,22 @@ function showConfirm(message, callback) {
     cancel.onclick = function() { dismiss(false); };
     buttons.appendChild(cancel);
 
-    var box = document.getElementById('modal-box');
-    box.innerHTML = '';
-    box.append(p);
-    box.append(buttons);
+    cancel.autofocus = true;
+    dialog.oncancel = function(e) {
+        e.preventDefault();
+        dismiss(false);
+    };
+    dialog.onkeydown = function(e) {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            (document.activeElement === ok ? cancel : ok).focus();
+        }
+    };
 
-    document.getElementById('modal-overlay').style.display = 'block';
-    document.addEventListener('keydown', onKeyDown);
+    dialog.append(p, buttons);
+    box.replaceWith(dialog);
+    overlay.style.display = 'block';
+    dialog.showModal();
     hideSpinner();
 }
 

@@ -123,6 +123,11 @@ a {
     text-align: center;
 }
 
+/* The overlay already dims the page. */
+#modal-box::backdrop {
+    background: transparent;
+}
+
 #modal-box div {
     margin-top: 15px;
 }
